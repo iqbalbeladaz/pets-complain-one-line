@@ -17,11 +17,15 @@ const OUT = join(process.env.MAKEFUN_OUTPUT_DIR ?? "/output", "entry.txt");
 const TEXT =
   "My human picks up my poop in a little bag and carries it home like treasure \u2014 then calls ME gross.";
 
-// The gate requires 1-140 Unicode code points, not only whitespace:
-// fail loudly here rather than shipping an entry the scorer refuses.
+// The gate requires 1-140 Unicode code points, not only whitespace, and the
+// brief requires exactly one line: fail loudly here rather than shipping an
+// entry the scorer refuses.
 const length = [...TEXT].length;
 if (length < 1 || length > 140 || TEXT.trim().length === 0) {
   throw new Error(`entry text is ${length} characters, outside 1-140`);
+}
+if (TEXT.includes("\n") || TEXT.includes("\r")) {
+  throw new Error("entry text must be a single line");
 }
 
 mkdirSync(dirname(OUT), { recursive: true });
